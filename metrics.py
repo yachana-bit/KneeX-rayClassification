@@ -16,13 +16,18 @@ def calculate_metrics(preds, targets):
     preds_classes = torch.argmax(preds_softmax, dim=1)
     targets_classes = targets
 
+    # Convert tensors to numpy for sklearn functions
+    preds_np = preds_classes.cpu().numpy()
+    targets_np = targets_classes.cpu().numpy()
+
     accuracy = (preds_classes == targets_classes).float().mean()
-    precision = precision_score(targets_classes, preds_classes, average='macro')
-    recall = recall_score(targets_classes, preds_classes, average='macro')
-    f1 = f1_score(targets_classes, preds_classes, average='macro')
+    precision = precision_score(targets_np, preds_np, average='macro', zero_division=0.0)
+    recall = recall_score(targets_np, preds_np, average='macro', zero_division=0.0)
+    f1 = f1_score(targets_np, preds_np, average='macro', zero_division=0.0)
+    
     return {
         'accuracy': accuracy.item(),
-        'precision': precision.item(),
-        'recall': recall.item(),
-        'f1': f1.item()
+        'precision': precision,  # Already a float from sklearn
+        'recall': recall,  # Already a float from sklearn
+        'f1': f1  # Already a float from sklearn
     }
